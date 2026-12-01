@@ -1,0 +1,41 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Compilar",
+            "type": "process",
+            "command": "${userHome}/.mplab/app-finder/apps/cmake/v4.5.1/cmake-4.5.1-windows-x86_64/bin/cmake.exe",
+            "args": [
+                "--build",
+                "${workspaceFolder}/_build/aplicacao/default"
+            ],
+            "problemMatcher": {
+                "owner": "xc8",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "severity": 4,
+                    "message": 5
+                }
+            }
+        },
+        {
+            "label": "Gravar via CH340",
+            "type": "process",
+            "command": "python",
+            "args": [
+                "${workspaceFolder}/../host/picboot.py",
+                "${workspaceFolder}/out/aplicacao/default.hex"
+            ],
+            "dependsOn": "Compilar",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}
