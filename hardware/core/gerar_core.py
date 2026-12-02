@@ -9,23 +9,26 @@ frame(0, 19.4, 13.6, 28.6, "A — Entrada USB-C e alimentação de 5\\,V")
 J1 = ic("J1", "USB-C (só 2.0)", 1.4, 27.4,
         [], [("A4/B9", "VBUS"), ("A6/B6", "D+"), ("A7/B7", "D$-$"), ("A5", "CC1"), ("B5", "CC2"), ("A1/B12", "GND")], wd=2.4)
 net(J1["A6/B6"], "USB\\_D+"); net(J1["A7/B7"], "USB\\_D$-$")
-gnd(J1["A1/B12"])
+# todos os terras do bloco no nível do mais baixo (R2)
+gy = J1["B5"][1] - 1.5
+x, y = J1["A1/B12"]
+w(f"\\draw ({f(x)},{f(y)}) -- ({f(x)},{f(gy)}) node[ground]{{}};")
 for k, xx, rr in (("A5", 6.6, "R1"), ("B5", 5.4, "R2")):
     x, y = J1[k]
-    w(f"\\draw ({f(x)},{f(y)}) -- ({f(xx)},{f(y)}) to[R,l={{\\tiny {rr} 5,1\\,k$\\Omega$}}] ({f(xx)},{f(y-1.5)}) node[ground]{{}};")
+    w(f"\\draw ({f(x)},{f(y)}) -- ({f(xx)},{f(y)}) to[R,l={{\\tiny {rr} 5,1\\,k$\\Omega$}}] ({f(xx)},{f(y-1.5)}) -- ({f(xx)},{f(gy)}) node[ground]{{}};")
 vx, vy = J1["A4/B9"]
 # VBUS -> F1 -> D2 (M7) -> 5V
 w(f"\\draw ({f(vx)},{f(vy)}) to[fuse,l={{\\tiny F1 PTC 500\\,mA}}] ({f(vx+1.5)},{f(vy)}) to[D,l={{\\tiny D2 M7}}] ({f(vx+3.0)},{f(vy)}) -- ({f(vx+3.3)},{f(vy)});")
 r5 = vx + 3.3
-dot((r5, vy)); vcc((r5, vy), "5V")
+dot((r5, vy))
 # LED de ligado
 lx = r5 + 0.0
-w(f"\\draw ({f(lx)},{f(vy)}) to[R,l_={{\\tiny R3 1,5\\,k$\\Omega$}}] ({f(lx)},{f(vy-1.5)}) to[leDo,l_={{\\tiny D1 ON}}] ({f(lx)},{f(vy-3.0)}) node[ground]{{}};")
+w(f"\\draw ({f(lx)},{f(vy)}) to[R,l_={{\\tiny R3 1,5\\,k$\\Omega$}}] ({f(lx)},{f(vy-1.5)}) to[leDo,l_={{\\tiny D1 ON}}] ({f(lx)},{f(vy-3.0)}) -- ({f(lx)},{f(gy)}) node[ground]{{}};")
 cx = r5 + 0.8
-w(f"\\draw ({f(cx)},{f(vy)}) to[C,l={{\\tiny C1 10\\,$\\mu$F}}] ({f(cx)},{f(vy-1.5)}) node[ground]{{}};"); dot((cx, vy))
+w(f"\\draw ({f(cx)},{f(vy)}) to[C,l={{\\tiny C1 10\\,$\\mu$F}}] ({f(cx)},{f(vy-1.5)}) -- ({f(cx)},{f(gy)}) node[ground]{{}};"); dot((cx, vy))
 zx = cx + 1.5
-w(f"\\draw ({f(cx)},{f(vy)}) -- ({f(zx+0.6)},{f(vy)}) node[net,anchor=west] {{5V}};"); dot((zx, vy))
-w(f"\\draw ({f(zx)},{f(vy-1.5)}) node[ground]{{}} to[zD,l_={{\\tiny D5 6\\,V}}] ({f(zx)},{f(vy)});")
+w(f"\\draw ({f(r5)},{f(vy)}) -- ({f(zx+0.6)},{f(vy)}) node[net,anchor=west] {{5V}};"); dot((zx, vy))
+w(f"\\draw ({f(zx)},{f(gy)}) node[ground]{{}} -- ({f(zx)},{f(vy-1.5)}) to[zD,l_={{\\tiny D5 6\\,V}}] ({f(zx)},{f(vy)});")
 w("\\node[note,anchor=north west,text width=13.0cm] at (0.3,22.4) {"
   "R1/R2 (Rd = 5,1\\,k$\\Omega$) fazem a fonte USB-C liberar 5\\,V; 8,2 ou 10\\,k$\\Omega$ falham com carregadores de 3\\,A. F1 protege a USB do computador. "
   "\\textbf{O pino 5V da barra é de entrada e de saída:} com a USB, alimenta o circuito externo (até $\\approx$ 400\\,mA no total); sem a USB, recebe 4,5--5,5\\,V de fora (placa-base, fonte). "
@@ -76,23 +79,20 @@ w("\\node[note,anchor=north west,text width=12.0cm] at (14.3,21.1) {"
 # ================= C) PIC =================
 frame(26.9, 9.6, 41.4, 28.6, "C — PIC16F1936-I/SS (SSOP-28, reaproveitado das placas Zagonel)")
 U1 = ic("U1", "PIC16F1936", 31.6, 27.2,
-        [("1", "RE3/$\\overline{\\mathrm{MCLR}}$/VPP"), ("20", "VDD"), ("8", "VSS"), ("19", "VSS"),
-         ("28", "RB7/ICSPDAT"), ("27", "RB6/ICSPCLK"),
-         ("2", "RA0/AN0"), ("3", "RA1/AN1"), ("4", "RA2/AN2/DAC"), ("5", "RA3/AN3/VREF+"),
-         ("6", "RA4/T0CKI/CCP5"), ("7", "RA5/AN4/SS"), ("10", "RA6"), ("9", "RA7")],
-        [("11", "RC0/T1CKI/P2B"), ("12", "RC1/CCP2"), ("13", "RC2/CCP1"), ("14", "RC3/SCK/SCL"),
-         ("15", "RC4/SDI/SDA"), ("16", "RC5/SDO"), ("17", "RC6/TX"), ("18", "RC7/RX"),
-         ("21", "RB0/AN12/INT/CCP4"), ("22", "RB1/AN10/P1C"), ("23", "RB2/AN8/P1B"),
-         ("24", "RB3/AN9/CCP2*"), ("25", "RB4/AN11/P1D"), ("26", "RB5/AN13/CCP3*")], wd=5.0, pitch=0.6)
-net(U1["1"], "MCLR", "l")
-net(U1["20"], "5V", "l")
-for k in ("8", "19"): net(U1[k], "GND", "l")
-net(U1["28"], "PGD", "l"); net(U1["27"], "PGC", "l")
-for k, nm in (("2", "RA0"), ("3", "RA1"), ("4", "RA2"), ("5", "RA3"), ("6", "RA4"), ("7", "RA5"), ("10", "RA6"), ("9", "RA7")):
+        # na ordem do encapsulamento: 1-14 à esquerda (de cima para baixo), 28-15 à direita
+        [("1", "RE3/$\\overline{\\mathrm{MCLR}}$/VPP"), ("2", "RA0/AN0"), ("3", "RA1/AN1"), ("4", "RA2/AN2/DAC"),
+         ("5", "RA3/AN3/VREF+"), ("6", "RA4/T0CKI/CCP5"), ("7", "RA5/AN4/SS"), ("8", "VSS"), ("9", "RA7"),
+         ("10", "RA6"), ("11", "RC0/T1CKI/P2B"), ("12", "RC1/CCP2"), ("13", "RC2/CCP1"), ("14", "RC3/SCK/SCL")],
+        [("28", "RB7/ICSPDAT"), ("27", "RB6/ICSPCLK"), ("26", "RB5/AN13/CCP3*"), ("25", "RB4/AN11/P1D"),
+         ("24", "RB3/AN9/CCP2*"), ("23", "RB2/AN8/P1B"), ("22", "RB1/AN10/P1C"), ("21", "RB0/AN12/INT/CCP4"),
+         ("20", "VDD"), ("19", "VSS"), ("18", "RC7/RX"), ("17", "RC6/TX"), ("16", "RC5/SDO"), ("15", "RC4/SDI/SDA")],
+        wd=5.0, pitch=0.6)
+for k, nm in (("1", "MCLR"), ("2", "RA0"), ("3", "RA1"), ("4", "RA2"), ("5", "RA3"), ("6", "RA4"), ("7", "RA5"),
+              ("8", "GND"), ("9", "RA7"), ("10", "RA6"), ("11", "RC0"), ("12", "RC1"), ("13", "RC2"), ("14", "RC3")):
     net(U1[k], nm, "l")
-for k, nm in (("11", "RC0"), ("12", "RC1"), ("13", "RC2"), ("14", "RC3"), ("15", "RC4"), ("16", "RC5"),
-              ("17", "RC6\\_TX"), ("18", "RC7\\_RX"), ("21", "RB0"), ("22", "RB1"), ("23", "RB2"),
-              ("24", "RB3"), ("25", "RB4"), ("26", "RB5")):
+for k, nm in (("28", "PGD"), ("27", "PGC"), ("26", "RB5"), ("25", "RB4"), ("24", "RB3"), ("23", "RB2"),
+              ("22", "RB1"), ("21", "RB0"), ("20", "5V"), ("19", "GND"), ("18", "RC7\\_RX"), ("17", "RC6\\_TX"),
+              ("16", "RC5"), ("15", "RC4")):
     net(U1[k], nm, "r")
 # desacoplamento
 w("\\draw (31.6,17.2) node[net,anchor=south] {5V} -- (31.6,16.9) to[C,l_={\\tiny C5 100\\,nF}] (31.6,15.5) node[ground]{};")
@@ -101,16 +101,16 @@ mcx, mcy = 27.4, 14.4
 w(f"\\draw ({f(mcx+0.6)},{f(mcy)}) node[net,anchor=east] {{MCLR}} -- ({f(mcx+1.2)},{f(mcy)});")
 px = mcx + 1.2; dot((px, mcy))
 w(f"\\draw ({f(px)},{f(mcy)}) to[R,l={{\\tiny R7 10\\,k$\\Omega$}}] ({f(px)},{f(mcy+1.5)});"); vcc((px, mcy+1.5), "5V")
-w(f"\\draw ({f(px)},{f(mcy)}) -- ({f(px+1.5)},{f(mcy)}) to[push button,l_={{\\tiny S1 RESET}}] ({f(px+1.5)},{f(mcy-1.5)}) node[ground]{{}};")
+w(f"\\draw ({f(px)},{f(mcy)}) to[push button,l_={{\\tiny S1 RESET}}] ({f(px)},{f(mcy-1.5)}) node[ground]{{}};")
 # ICSP
 J2 = ic("J2", "ICSP (PICkit/Snap)", 34.4, 17.0,
         [("1", "MCLR/VPP"), ("2", "VDD"), ("3", "GND"), ("4", "PGD"), ("5", "PGC")], [], wd=2.4, pitch=0.55)
 net(J2["1"], "MCLR", "l", 0.4); net(J2["2"], "5V", "l", 0.4); net(J2["3"], "GND", "l", 0.4)
 net(J2["4"], "PGD", "l", 0.4); net(J2["5"], "PGC", "l", 0.4)
 # LED de usuário
-lx, ly = 37.6, 16.4
-w(f"\\draw ({f(lx)},{f(ly)}) node[net,anchor=south] {{RC2}} -- ({f(lx)},{f(ly-0.3)}) -- ({f(lx+0.3)},{f(ly-0.3)});")
-w(f"\\draw ({f(lx+0.3)},{f(ly-0.3)}) -- ({f(lx+1.6)},{f(ly-0.3)}) to[R,l={{\\tiny R8 1,5\\,k$\\Omega$}}] ({f(lx+1.6)},{f(ly-1.8)}) to[leDo,l={{\\tiny D4 LED}}] ({f(lx+1.6)},{f(ly-3.3)}) node[ground]{{}};")
+# R8 na altura do R7 (RC2 na altura do 5V) e D4 na altura do S1
+lx = 39.2
+w(f"\\draw ({f(lx)},{f(mcy+1.85)}) node[net,anchor=south] {{RC2}} -- ({f(lx)},{f(mcy+1.5)}) to[R,l={{\\tiny R8 1,5\\,k$\\Omega$}}] ({f(lx)},{f(mcy)}) to[leDo,l={{\\tiny D4 LED}}] ({f(lx)},{f(mcy-1.5)}) node[ground]{{}};")
 w("\\node[note,anchor=north west,text width=13.8cm] at (27.0,11.6) {"
   "Configuração: oscilador interno (até 32\\,MHz com PLL), \\textbf{VCAPEN = 11} (sem capacitor no VCAP: o PIC16F1936 tem regulador interno, e RA0/RA5/RA6 ficam livres), "
   "MCLRE = 1, LVP = 1. C5 (0805) encostado nos pinos 20 e 19. \\textbf{RB6/RB7 são exclusivos da gravação} (J2): não vão à barra. "
