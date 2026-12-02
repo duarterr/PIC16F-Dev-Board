@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="logo/epic_branco.svg">
-    <img src="logo/epic.svg" alt="ePIC" width="360">
-  </picture>
+  <img src="logo/epic_readme.svg" alt="ePIC" width="360">
 </p>
 
 # Projeto ePIC — kit didático com PIC16F1936 (GEDRE/UFSM)
@@ -25,7 +22,7 @@ Para montar circuitos próprios, o core sai da base e vai para a protoboard.
 │   ├── base/                  ePIC base: gerar_base.py e PDF
 │   ├── comum.py               estilos e funções comuns aos geradores
 │   └── README.md
-├── logo/                      logo do projeto em SVG (preto e branco), para serigrafia e documentos
+├── logo/                      logo em SVG: epic.svg e epic_branco.svg (traço, para serigrafia), epic_readme.svg
 └── firmware/                  bootloader, aplicação de exemplo e gravador do PC
     ├── bootloader/
     ├── aplicacao/
