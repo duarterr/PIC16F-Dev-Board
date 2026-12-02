@@ -1,76 +1,59 @@
-# Kits didáticos PIC16LF1824 — GEDRE/UFSM
+# Projeto ePIC — kit didático com PIC16F1936 (GEDRE/UFSM)
 
-Dois kits de microcontrolador para aulas de programação embarcada, montados em boa parte com componentes doados pela Zagonel. O aluno grava os programas pela própria USB do kit, sem programador, graças a um bootloader serial.
+Kit de microcontrolador para aulas de programação embarcada, montado em boa parte com componentes doados pela Zagonel. O microcontrolador é o PIC16F1936, retirado das cerca de 1500 placas da doação. O aluno grava pela própria USB do kit, sem programador, graças a um bootloader serial.
 
-- **Kit 1 — periféricos:** LED, botões, potenciômetro, barra de LEDs e display de 7 segmentos duplo.
-- **Kit 2 — protoboard:** o mínimo para o PIC funcionar, com todos os pinos numa barra ao lado de uma protoboard.
+O kit tem duas placas:
 
-Os dois usam o PIC16LF1824 (DIP-14, 3,3 V), USB-C com fusível PTC e regulador LD1117V33, e o conversor USB-serial CH340C com auto-reset.
+- **ePIC core:** o PIC, a USB-serial (CH340C) e a gravação, num módulo que encaixa na protoboard. Tudo em 5 V, com 22 I/O nas barras, agrupados por função.
+- **ePIC base:** recebe o core e traz os periféricos das aulas: display duplo de 7 segmentos, barra de 8 LEDs, 4 botões, potenciômetro, sensor de luz, buzzer e conectores de UART, I²C e expansão.
+
+Para montar circuitos próprios, o core sai da base e vai para a protoboard.
 
 ## Estrutura
 
 ```
 .
-├── hardware/                 esquemáticos e listas de materiais
-│   ├── kit_pic16lf1824.pdf   4 folhas A3: esquemas e BOM dos dois kits
-│   ├── gerar_esquematico.py  fonte do projeto (gera o .tex)
-│   ├── compras_lcsc.xlsx     lista de compras na LCSC com opções, preços e estoque
+├── hardware/                  esquemáticos e listas de materiais
+│   ├── core/                  ePIC core: gerar_core.py e PDF
+│   ├── base/                  ePIC base: gerar_base.py e PDF
+│   ├── comum.py               estilos e funções comuns aos geradores
 │   └── README.md
-└── firmware/
-    ├── bootloader/           bootloader serial (0x000–0x1FF), gravado uma vez com o PICkit
-    ├── aplicacao/            programa do aluno (a partir de 0x200): pisca-LED
-    ├── host/picboot.py       gravador do lado do PC (Python + pyserial)
+└── firmware/                  bootloader, aplicação de exemplo e gravador do PC
+    ├── bootloader/
+    ├── aplicacao/
+    ├── host/picboot.py
     └── README.md
 ```
 
-- [hardware/README.md](hardware/README.md): resumo do circuito, pinagem, como gerar o PDF, checklist antes do layout.
-- [firmware/README.md](firmware/README.md): como gravar o bootloader e a aplicação, protocolo, sequência didática.
+- [hardware/README.md](hardware/README.md): resumo das duas placas, pinagens, como gerar os PDFs e o que validar antes do layout.
+- [firmware/README.md](firmware/README.md): bootloader, gravação e protocolo.
 
-## Começo rápido
-
-1. Grave o bootloader com um PICkit no J2, com o JP1 aberto (uma vez por chip).
-2. Feche o JP1, ligue a USB do kit e abra `firmware/aplicacao/` no VS Code.
-3. **Ctrl+Shift+B** compila e grava pelo CH340. O LED do RA5 começa a piscar.
-
-Detalhes em [firmware/README.md](firmware/README.md).
+> O firmware ainda é o da versão anterior (PIC16LF1824). O porte para o PIC16F1936 é a próxima tarefa: UART no RC6/RC7, flash de 8 K palavras gravada em linhas de 32 palavras (4 blocos de 8) e Device ID 0x2360.
 
 ## Situação
 
 | Parte | Estado |
 |---|---|
-| Esquemáticos e BOM (Kits 1 e 2) | Rev. 0 pronta, falta validar em protótipo |
-| Bootloader serial + gravador `picboot.py` | Pronto, falta teste em placa |
-| Aplicação de exemplo (pisca-LED) | Pronta |
-| Layout da PCB | A fazer |
+| Esquemático e BOM do core | Rev. 0 pronta, falta validar em protótipo |
+| Esquemático e BOM da placa-base | Rev. 0 pronta, falta validar em protótipo |
+| Bootloader e gravador `picboot.py` | Prontos para o PIC16LF1824; a portar para o PIC16F1936 |
+| Lista de compras na LCSC | A fazer |
+| Layout das PCBs | A fazer |
 | Programação por blocos | A fazer |
 | Exemplos das aulas | A fazer |
 
 ## Próximas tarefas
 
-### 1. Layout da PCB
-
-Organizar a equipe do layout. Sugestão de divisão:
-
-- **Protótipo e validação** (antes de tudo): montar em protoboard, testar o regulador com o C2, o auto-reset, o JP3 e o display, e levantar a pinagem física do display duplo. Ver o checklist em [hardware/README.md](hardware/README.md#antes-do-layout).
-- **Captura no CAD:** passar o esquemático do PDF para o KiCad (sugestão: é livre e roda em qualquer máquina dos alunos), com as footprints das peças da doação conferidas com o paquímetro.
-- **Layout Kit 1 e layout Kit 2:** podem andar em paralelo, porque os blocos de alimentação, USB-serial e PIC são iguais. Fazer esses blocos uma vez e copiar.
-- **Revisão:** uma pessoa que não desenhou confere DRC, serigrafia (função dos jumpers, pinagem do J5) e os pontos de atenção do README do hardware antes de mandar fabricar.
-
-### 2. Programação por blocos
-
-Uma interface fácil para ensinar programação em escolas, sem exigir C no primeiro contato. Caminho sugerido:
-
-- Editor de blocos com [Blockly](https://developers.google.com/blockly), com blocos próprios do kit (acender LED, ler botão, ler potenciômetro, mostrar número no display, esperar).
-- Os blocos geram C para o XC8, compilado e gravado pelo mesmo caminho de hoje (`picboot.py`). O aluno pode ver o C gerado e fazer a transição depois.
-- Decidir se roda no navegador (precisa de um serviço local para compilar e acessar a serial) ou como aplicativo de desktop.
-
-### 3. Exemplos
-
-Um exemplo por aula, seguindo a sequência didática de [firmware/README.md](firmware/README.md#sequência-didática-sugerida-kit-1): botão, interrupção, ADC, PWM, UART, SPI com a barra de LEDs, display multiplexado e comunicação entre dois kits. Cada exemplo em sua pasta, com o `-mcodeoffset=200` do projeto `aplicacao/`, um README curto e, quando houver, a versão em blocos.
+1. **Portar o bootloader** para o PIC16F1936 e testar num core montado.
+2. **Protótipo do core:** validar o CH340C com o 5V em ≈ 4,2 V (queda do M7), o auto-reset e a UART compartilhada. Ver o checklist em [hardware/README.md](hardware/README.md#antes-do-layout).
+3. **Lista de compras na LCSC** para as duas placas.
+4. **Layout das PCBs:** passar os esquemáticos para o KiCad, conferindo as footprints das peças da doação; o core primeiro, depois a placa-base.
+5. **Programação por blocos:** editor com [Blockly](https://developers.google.com/blockly) e blocos próprios do kit, gerando C para o XC8 e gravando pelo mesmo caminho (`picboot.py`).
+6. **Exemplos:** um por aula (GPIO, botões com interrupção, ADC, PWM e buzzer, UART entre kits, SPI com display e barra, I²C), cada um com um README curto.
 
 ## Ferramentas
 
-- MPLAB XC8 4.x, VS Code com MPLAB Extensions (ou MPLAB X)
+- MPLAB XC8, VS Code com MPLAB Extensions (ou MPLAB X)
 - Python 3 + `pyserial`
-- Python 3 + LaTeX (`circuitikz`) para gerar o esquemático
-- PICkit 4/5 ou MPLAB Snap para o bootloader e depuração
+- Python 3 + LaTeX (`circuitikz`) para gerar os esquemáticos
+- PICkit 4/5 ou MPLAB Snap para gravar o bootloader e depurar

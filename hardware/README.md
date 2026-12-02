@@ -1,93 +1,87 @@
-# Hardware dos kits PIC16LF1824
+# Hardware do Projeto ePIC (PIC16F1936)
 
-Esquemáticos e listas de materiais dos dois kits, gerados por script.
+Duas placas, com esquemáticos e listas de materiais gerados por script:
+
+- **ePIC core:** o microcontrolador, a USB-serial e a gravação, num módulo que encaixa na protoboard (fileiras a 15,24 mm).
+- **ePIC base:** recebe o core e traz os periféricos das aulas: display duplo, barra de LEDs, botões, potenciômetro, sensor de luz e buzzer.
+
+Para montar circuitos próprios, o core sai da base e vai para a protoboard; não há uma placa separada com área de prototipagem.
 
 | Arquivo | O que é |
 |---|---|
-| `kit_pic16lf1824.pdf` | Esquemático e listas de materiais (4 folhas A3) |
-| `gerar_esquematico.py` | Script que gera o `.tex`. **É aqui que se edita o projeto** |
-| `kit_pic16lf1824.tex` | Fonte CircuiTikZ gerada pelo script (não editar à mão) |
-| `compras_lcsc.xlsx` | Itens a comprar na LCSC: 2 a 7 opções por item, com links, preço por faixa, estoque e totais (consulta de 01/12/2026) |
+| `core/epic_core.pdf` | Esquemático e lista de materiais do core (2 folhas A3) |
+| `core/gerar_core.py` | Fonte do core. **É aqui que se edita** |
+| `base/epic_base.pdf` | Esquemático e lista de materiais da placa-base (2 folhas A3) |
+| `base/gerar_base.py` | Fonte da placa-base |
+| `comum.py` | Estilos e funções de desenho usados pelos dois geradores |
 
-Folhas do PDF:
+Os `.tex` são gerados pelos scripts; não edite à mão.
 
-1. Kit 1 — esquemático com periféricos (display duplo, barra de LEDs, botões, potenciômetro)
-2. Kit 2 — esquemático mínimo (gravador, micro, reset) com área de protoboard
-3. Kit 1 — lista de materiais
-4. Kit 2 — lista de materiais
+## Como gerar os PDFs
 
-## Como editar e gerar o PDF
-
-Dentro desta pasta:
+Dentro da pasta de cada placa:
 
 ```bash
-python gerar_esquematico.py      # gera kit_pic16lf1824.tex
-pdflatex kit_pic16lf1824.tex     # gera o PDF de 4 folhas
+python gerar_core.py        # ou gerar_base.py
+pdflatex epic_core.tex  # ou epic_base.tex
 ```
 
-Requer Python 3 e uma distribuição LaTeX com `circuitikz`, `booktabs`, `pifont` e `enumitem` (TeX Live ou MiKTeX). Valores de componentes, textos das notas e as listas de materiais (`bom1` e `bom2`) ficam todos no script. Feche o PDF antes de compilar: no Windows, o visualizador bloqueia o arquivo.
+Requer Python 3 e LaTeX com `circuitikz`, `booktabs`, `pifont` e `enumitem` (TeX Live ou MiKTeX). Feche o PDF antes de compilar: no Windows, o visualizador bloqueia o arquivo.
 
-## Resumo do projeto
+## ePIC core
 
-**Os dois kits têm em comum:**
+- **Microcontrolador:** PIC16F1936-I/SS (SSOP-28) retirado das placas da Zagonel. Teste cada chip com o PICkit (Device ID 0x2360) antes de soldar.
+- **Tudo em 5 V, sem regulador.** USB-C → F1 (PTC 500 mA) → D2 (M7) → 5V, com o zener D5 de 6 V contra sobretensão.
+  - Pela USB o 5V fica em ≈ 4,1–4,3 V por causa da queda do M7. **Validar o CH340C no protótipo**, inclusive numa porta USB fraca. Se falhar, troque o D2 por um SS14 (mesma footprint SMA).
+  - O pino 5V da barra é de entrada e de saída: com a USB alimenta o circuito externo; sem a USB aceita 4,5–5,5 V de fora. O D2 impede que isso volte para o PC.
+- **USB-serial:** CH340C ligado à EUSART (RC6 = TX, RC7 = RX).
+- **Auto-reset:** DTR# → C4 → JP1 → MCLR, com o D3 (M7) grampeando o pico de ≈ 10 V ao fechar a porta. O JP1 é um resistor de 220 Ω no lugar de um 0 Ω. Sem ele, o PICkit grava por alta tensão no J2.
+- **UART compartilhada:** TX e RX também vão à barra, por R5/R6 (220 Ω). R4 (10 kΩ) dá prioridade ao RX da barra sobre o CH340: duas placas conversam entre si e o PC continua vendo o TX. Desligue o fio do RX antes de gravar pela USB.
+- **ICSP:** J2 de 5 pinos. RB6/RB7 são exclusivos da gravação; o MCLR vai à barra como RST.
+- **LED de usuário** no RC2/CCP1, com R8 de 1,5 kΩ (≈ 2 mA); retire o R8 para liberar o pino.
+- **Resistores 1206:** 220 Ω, 1,5 kΩ e 10 kΩ do estoque, sem associações. Só os Rd do USB-C (5,1 kΩ) são comprados: 8,2 kΩ ou 10 kΩ falham com carregadores de 3 A.
 
-- PIC16**LF**1824 em soquete DIP-14. O kit inteiro funciona em **3,3 V**, porque a versão LF aceita no máximo 3,6 V.
-- Entrada por USB-C, com fusível PTC rearmável de 500 mA (**F1**, protege a USB do computador) e regulador LD1117V33 em TO-220 (ou AMS1117-3.3 em SOT-223, mesma pinagem).
-- Montagem preferencialmente PTH. O único CI só em SMD é o CH340C (SOP-16, soldável à mão).
-- Ponte USB-serial CH340C (oscilador interno, sem cristal), ligada à UART do PIC (TX = RC4, RX = RC5).
-- Auto-reset: DTR# → C4 → MCLR, com o jumper **JP1**. Abra o JP1 ao usar o MPLAB Snap ou o PICkit.
-  Não há diodo de grampo no MCLR: o pico de ≈ 6,6 V ao fechar a porta fica abaixo do máximo de 9 V e do V_IHH de 8 V, e um diodo para o VDD bloquearia a gravação por alta tensão (VPP) do PICkit.
-- Conector ICSP **J2** de 6 pinos, padrão PICkit/Snap. O PIC16LF1824 depura sem header (ICD no próprio chip).
-- LED de ligado D1 com R3 de 220 Ω (≈ 7 mA no 3V3).
+### Barras do core (2×13, fileiras a 15,24 mm)
 
-**Kit 1 — periféricos:**
+Agrupadas por função, como num pinout de Arduino, e sem sinais repetidos:
 
-- LED de usuário **direto no RA5**, para o primeiro pisca-LED sem SPI. O mesmo LED serve depois para a aula de PWM (CCP2 remapeado para o RA5).
-- Botões em RA2 (com interrupção externa) e RC1. Potenciômetro de 10 kΩ no RA4/AN3.
-- Dois 74HC595 em cascata pela SPI (SCK = RC0, SDO = RC2, LATCH = RC3):
-  - **U4:** segmentos do display duplo de catodo comum, multiplexado por Q1/Q2 (BC547C);
-  - **U5:** barra de 6 LEDs e seleção dos dígitos (QG/QH).
-- **JP3** habilita o display e a barra. Deixe-o aberto nas aulas de GPIO, botão e ADC.
-- **J3:** expansão. **J4:** UART entre dois kits (R2 faz o TX do outro kit prevalecer sobre o CH340).
+| Pino | J3 (lado A) | J4 (lado B) |
+|---|---|---|
+| 1 | 5V | GND |
+| 2 | RST | RX (RC7) |
+| 3–7 | RA0, RA1, RA2, RA3, RA5 (AN0–AN4) | TX (RC6), SCK/SCL (RC3), SDI/SDA (RC4), SDO (RC5), CCP1 (RC2) |
+| 8–13 | RB0–RB5 (AN12, AN10, AN8, AN9, AN11, AN13) | CCP2 (RC1), CCP5 (RA4), T1CKI (RC0), RA6, RA7, sem ligação |
 
-**Kit 2 — protoboard:**
+O lado A tem as 11 entradas analógicas e o PORTB (pull-up interno, interrupção por mudança, INT no RB0). O lado B tem UART, SPI/I²C, PWM e os digitais restantes.
 
-- Barra **J5** com todos os I/O, mais a barra **J6** de alimentação (5 V, 3V3, GND), ao lado de uma protoboard de 400 pontos.
+## ePIC base
 
-### Pinagem do PIC (Kit 1)
+| Periférico | Pinos do core |
+|---|---|
+| Potenciômetro RV1 (10 kΩ) | RA0/AN0 |
+| Sensor de luz LDR1 | RA1/AN1 |
+| Botões S1–S4, sem resistor (pull-up interno) | RB0 (INT), RB1, RB2, RB3 |
+| Display duplo de 7 segmentos, multiplexado | segmentos pelo U1 (74HC595); dígitos por RB4/RB5 e Q1/Q2 |
+| Barra de 8 LEDs | U2 (74HC595, em cascata com o U1) |
+| 74HC595: SCK, SDO, LATCH, $\overline{OE}$ | RC3, RC5, RA6, RA7 |
+| Buzzer passivo BZ1 (PWM), com JP1 para silenciar | RC1/CCP2 |
+| J3: UART entre dois kits | TX, RX |
+| J4: I²C (GND, VCC, SCL, SDA) | RC3, RC4 |
+| J5: expansão | RA2 (DAC), RA3, RA5, RA4 (CCP5), RC0, RC2 (CCP1) |
+| J6: fonte externa de 5 V | — |
 
-| Pino | Função | Pino | Função |
-|---|---|---|---|
-| RA0 / RA1 | ICSP (PGD / PGC), J3 | RC0 | SCK |
-| RA2 | Botão S1 (INT) | RC1 | Botão S2 |
-| RA3 | MCLR | RC2 | SDO |
-| RA4 | Potenciômetro (AN3) | RC3 | LATCH |
-| RA5 | LED de usuário / PWM | RC4 / RC5 | UART TX / RX |
+- O pull-up de 100 kΩ no $\overline{OE}$ deixa display e barra apagados até o programa usar o RA7. Isso substitui o jumper "habilita display" do Kit 1.
+- Segmentos e LEDs com 1,5 kΩ (≈ 2 mA). Se o display da doação ficar fraco, o menor valor seguro nos R1–R8 é 470 Ω.
+- O I²C e o display dividem o RC3 (mesmo módulo MSSP): use um de cada vez.
+- A comprar: os dois 74HC595, o LDR e o buzzer. O resto vem da doação ou do estoque.
 
 ## Antes do layout
 
-1. **Testar os PIC16LF1824 da doação.** Confirme que são DIP-14 e grave 2 ou 3 chips com um Snap ou PICkit. Se vieram da linha de produção com o LVP desligado, a primeira gravação exige alta tensão (PICkit 4/5; o Snap não gera alta tensão).
-2. **Levantar a pinagem do display duplo.** Acenda segmento por segmento com uma fonte e um resistor e anote os pinos de a–g, dp, COM1 e COM2. Depois atualize o símbolo do DS1 no script.
-3. **Confirmar o estoque:** potenciômetro de 10 kΩ, barra de pinos (de preferência fêmea para o J5/J6 do Kit 2) e shunts para os jumpers.
-4. **Comprar os itens laranja** das folhas 3 e 4. Multiplique pelo número de kits e acrescente cerca de 10 % de reserva. Os principais são LD1117V33, CH340C, 74HC595, USB-C, soquete DIP-14, resistores de 220 Ω, capacitores de 10 µF e 22 µF, PTC, protoboard e fios.
-5. **Montar um protótipo em protoboard.** Teste:
-   - o regulador com o C2 eletrolítico (estabilidade) e a queda no F1 com a USB do computador;
-   - o auto-reset pelo CH340 com e sem o JP1;
-   - o JP3 apagando os 595 no power-up;
-   - a multiplexação do display.
-
-## Pontos de atenção no layout
-
-- Capacitores de 47 nF encostados nos pinos de alimentação de cada CI, e o C2 junto ao regulador U2.
-- Nada ligado ao PGD/PGC além do J2 e do J3.
-- A função dos jumpers escrita na serigrafia (JP1 "auto-reset", JP3 "display").
-- No Kit 2, o J5 alinhado com a borda da protoboard.
-
-## Pendências e pontos a conferir
-
-- **Corrente por pino:** os 25 mA vêm do limite absoluto típico da família. Confirme na tabela "Absolute Maximum Ratings" do datasheet do PIC16LF1824 antes de distribuir a folha 2 aos alunos.
-- **Limites do MCLR** (9 V máximo, V_IHH de 8 V): confirmar no datasheet.
-- **Substituições por peças da doação**, a validar no protótipo:
-  - resistores de 4,7 kΩ nos pinos CC do USB-C (a norma pede 5,1 kΩ ±20 %);
-  - capacitores de filme de 47 nF no desacoplamento.
-- **Corrente dos 595:** com 220 Ω, cada 74HC595 fica em uns 40 mA no pior caso, abaixo do limite de 70 mA. Não reduza esses resistores sem refazer a conta.
+1. **Testar os PIC16F1936 retirados:** ler o Device ID e gravar 2 ou 3 chips. Se vierem com o LVP desligado, a primeira gravação exige alta tensão (PICkit 4/5).
+2. **Montar um core em protoboard ou placa de teste** e validar:
+   - o CH340C com o 5V em ≈ 4,2 V (queda do M7), em mais de um computador;
+   - o auto-reset e o grampo do D3;
+   - a UART compartilhada entre duas placas.
+3. **Levantar a pinagem física do display duplo** e atualizar o símbolo do DS1 em `base/gerar_base.py`.
+4. **Conferir o brilho** dos LEDs e do display com 1,5 kΩ.
+5. **Confirmar no estoque:** capacitores 0805 de 100 nF, barras de pinos fêmea e shunts.
