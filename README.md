@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo/epic_branco.svg">
+    <img src="logo/epic.svg" alt="ePIC" width="360">
+  </picture>
+</p>
+
 # Projeto ePIC — kit didático com PIC16F1936 (GEDRE/UFSM)
 
 Kit de microcontrolador para aulas de programação embarcada, montado em boa parte com componentes doados pela Zagonel. O microcontrolador é o PIC16F1936, retirado das cerca de 1500 placas da doação. O aluno grava pela própria USB do kit, sem programador, graças a um bootloader serial.
@@ -18,6 +25,7 @@ Para montar circuitos próprios, o core sai da base e vai para a protoboard.
 │   ├── base/                  ePIC base: gerar_base.py e PDF
 │   ├── comum.py               estilos e funções comuns aos geradores
 │   └── README.md
+├── logo/                      logo do projeto em SVG (preto e branco), para serigrafia e documentos
 └── firmware/                  bootloader, aplicação de exemplo e gravador do PC
     ├── bootloader/
     ├── aplicacao/
