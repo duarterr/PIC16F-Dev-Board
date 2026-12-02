@@ -1,4 +1,4 @@
-# Firmware dos kits PIC16LF1824
+# Firmware do ePIC core (PIC16F1936)
 
 | Pasta | O que é | Como grava |
 |---|---|---|
@@ -39,7 +39,7 @@ Use `-p COMx` se houver mais de um conversor USB-serial ligado.
 
 ## Sequência didática sugerida (Kit 1)
 
-1. pisca-LED no RA5 (é o `aplicacao/` atual);
+1. pisca-LED no RC2, o LED de usuário D4 (é o `aplicacao/` atual);
 2. botão no RA2 acendendo o LED;
 3. interrupção externa;
 4. ADC com o potenciômetro;
@@ -51,17 +51,26 @@ Use `-p COMx` se houver mais de um conversor USB-serial ligado.
 
 Antes de usar um pino como digital, configure ANSEL e TRIS: depois do reset os pinos começam como entradas analógicas.
 
+## Situação dos testes
+
+**02/12/2026, protoboard:** PIC16F1936 retirado das placas Zagonel, módulo USB-serial CH340 em 5 V e auto-reset montado como no core (DTR → 100 nF → 220 Ω → MCLR, com diodo de grampo para o 5V).
+
+- Bootloader gravado pelo PICkit (alta tensão, sem o resistor de 220 Ω no MCLR).
+- `picboot.py` com auto-reset: sincronizou, apagou, gravou, verificou e executou o pisca-LED no RC2.
+- Falta: testar no core montado (CH340C com o 5V em ≈ 4,2 V) e a regravação do bootloader por LVP com o JP1 montado.
+
 ## Como o bootloader funciona
 
-- **Partida:** depois do reset, espera 0,3 s pela sequência `BL` na serial (115200 8N1, RC4/RC5). Se ela não chegar e houver aplicação gravada, salta para 0x200.
+- **Partida:** depois do reset, espera 0,3 s pela sequência `BL` na serial (115200 8N1, RC6 = TX, RC7 = RX). Se ela não chegar e houver aplicação gravada, salta para 0x200.
 - **Interrupções:** o vetor 0x004 repassa para 0x204, sem mexer na RAM.
-- **Gravação:** o PC apaga a área da aplicação, grava linha por linha (32 palavras) e lê tudo de volta para verificar. A linha 0x200 é gravada por último: se a gravação for interrompida, o PIC continua no bootloader.
-- **Bits de configuração:** valem os do bootloader. A aplicação roda com INTOSC, WDT desligado, MCLR ligado e LVP ligado.
+- **Gravação:** o PC apaga a área da aplicação, grava linha por linha (32 palavras; o PIC grava cada linha em 4 blocos de 8, o tamanho dos seus latches) e lê tudo de volta para verificar. A linha 0x200 é gravada por último: se a gravação for interrompida, o PIC continua no bootloader.
+- **Bits de configuração:** valem os do bootloader (comentados no `boot.c`), por isso a aplicação não tem `#pragma config`. A aplicação roda com INTOSC, watchdog controlado por software (`WDTCONbits.SWDTEN`), PLL ligável por software (`OSCCONbits.SPLLEN`, 32 MHz), power-up timer de 64 ms, brown-out em ≈ 2,5 V, MCLR ligado e LVP ligado. Mudá-los exige regravar o bootloader pelo PICkit.
 - **Estado ao saltar:** o bootloader devolve a UART e o oscilador ao estado de reset (500 kHz). A aplicação deve configurar o OSCCON.
 
 ## Cuidados
 
-- **Depurar a aplicação com o PICkit (F5) apaga o bootloader.** Depois, grave o bootloader de novo (passo 1).
+- **Retire o JP1 antes de gravar pelo PICkit em alta tensão.** Com ele montado, o VPP (≈ 9 V) escoa pelo JP1 e pelo D3 para o 5V e a gravação falha. Ver a serigrafia junto do J2.
+- **Depurar a aplicação com o PICkit (F5) apaga o bootloader.** Depois, grave o bootloader de novo (passo 1). Como a aplicação não tem `#pragma config`, para depurar é preciso copiar antes os `#pragma config` do `boot.c` (com `WRT = OFF`).
 - **O projeto `aplicacao` já tem `-mcodeoffset=200`.** Um projeto novo de aluno precisa dessa opção. Sem ela, o `picboot.py` recusa o .hex.
 - **Bootloader com `-Os`:** a otimização `-Os` é obrigatória. Sem ela, o código não cabe em 512 palavras.
 

@@ -1,19 +1,20 @@
 /*
- * Bootloader serial para PIC16LF1824 - kits didaticos GEDRE/UFSM
+ * Bootloader serial para PIC16F1936 - Projeto ePIC (GEDRE/UFSM)
  *
  * Mapa da flash (palavras):
  *   0x000-0x1FF  bootloader (protegido por WRT = BOOT)
  *   0x200        reset da aplicacao   (app compilada com -mcodeoffset=0x200)
  *   0x204        interrupcao da app   (o vetor 0x004 redireciona para ca)
  *
- * UART: 115200 8N1, TX = RC4, RX = RC5 (CH340C).
+ * UART: 115200 8N1, TX = RC6, RX = RC7 (CH340C).
  * Ao ligar, espera ~300 ms pela sequencia "BL". Se nao chegar e houver
  * aplicacao valida, salta para 0x200. Sem aplicacao, fica no bootloader.
  *
  * Protocolo (host -> PIC, cada comando responde 'K' se ok):
  *   "BL"                 sincronismo -> 'K', VERSAO
  *   'X'                  apaga toda a area da aplicacao -> 'K'
- *   'W' aH aL d[64] ck   grava 1 linha (32 palavras, little-endian);
+ *   'W' aH aL d[64] ck   grava 1 linha (32 palavras, little-endian;
+ *                        o PIC grava em 4 blocos de 8, o tamanho dos latches);
  *                        ck = soma de aH, aL e dos 64 bytes (8 bits)
  *                        -> 'K', 'C' (checksum) ou 'A' (endereco invalido)
  *   'R' aH aL            le 1 linha -> 64 bytes
@@ -21,10 +22,27 @@
  *
  * Os bits de configuracao sao os DESTE arquivo: o PIC nao consegue
  * regravar a configuracao sozinho, entao a da aplicacao e ignorada.
+ * Valem para toda aplicacao gravada pela UART; muda-los exige regravar o
+ * bootloader pelo PICkit (sem o JP1).
  */
-#pragma config FOSC = INTOSC, WDTE = OFF, PWRTE = OFF, MCLRE = ON, CP = OFF
-#pragma config CPD = OFF, BOREN = ON, CLKOUTEN = OFF, IESO = OFF, FCMEN = OFF
-#pragma config WRT = BOOT, PLLEN = OFF, STVREN = ON, BORV = LO, LVP = ON
+// CONFIG1
+#pragma config FOSC = INTOSC   // oscilador interno; RA6/RA7 livres. Clock escolhido no OSCCON
+#pragma config WDTE = SWDTEN   // watchdog desligado no reset; a aplicacao liga com WDTCONbits.SWDTEN = 1
+#pragma config PWRTE = ON      // espera 64 ms na partida para o 5V estabilizar
+#pragma config MCLRE = ON      // pino 1 e reset (botao, auto-reset, RST da barra); RE3 nao fica disponivel
+#pragma config CP = OFF        // flash legivel pelo PICkit
+#pragma config CPD = OFF       // EEPROM legivel pelo PICkit
+#pragma config BOREN = ON      // brown-out sempre ativo
+#pragma config CLKOUTEN = OFF  // RA6 como I/O, sem saida de clock
+#pragma config IESO = OFF      // troca de oscilador na partida: irrelevante com INTOSC
+#pragma config FCMEN = OFF     // monitor de falha de clock: irrelevante com INTOSC
+// CONFIG2
+#pragma config WRT = BOOT      // 0x000-0x1FF protegido: a aplicacao nao apaga o bootloader
+#pragma config VCAPEN = OFF    // sem capacitor no VCAP; RA0/RA5/RA6 livres
+#pragma config PLLEN = OFF     // PLL 4x desligado; a aplicacao liga pelo OSCCONbits.SPLLEN (32 MHz)
+#pragma config STVREN = ON     // estouro da pilha (16 niveis) causa reset
+#pragma config BORV = HI       // brown-out em ~2,5 V (o LO, ~1,9 V, e baixo demais para 5 V)
+#pragma config LVP = ON        // gravacao pelo PICkit sem alta tensao (com o JP1 montado)
 
 #include <xc.h>
 #include <stdint.h>
@@ -32,8 +50,9 @@
 #define _XTAL_FREQ 16000000UL
 #define VERSAO     1
 #define APP_INICIO 0x200u
-#define FLASH_FIM  0x1000u
-#define LINHA      32u // palavras por linha (apagamento e escrita)
+#define FLASH_FIM  0x2000u
+#define LINHA      32u // palavras por linha de apagamento
+#define LATCHES    8u  // palavras gravadas de uma vez (latches)
 
 static uint8_t buf[LINHA * 2];
 
@@ -118,15 +137,15 @@ static void apaga_linha(uint16_t a)
 
 static void grava_linha(uint16_t a)
 {
-    EECON1 = 0xA4; // EEPGD | LWLO | WREN: carrega os latches
     for (uint8_t i = 0; i < LINHA; i++)
     {
+        EECON1 = 0xA4; // EEPGD | LWLO | WREN: carrega os latches
         EEADRL = (uint8_t)(a + i);
         EEADRH = (uint8_t)((a + i) >> 8);
         EEDATL = buf[2 * i];
         EEDATH = buf[2 * i + 1];
-        if (i == LINHA - 1)
-            EECON1bits.LWLO = 0; // ultima palavra: grava a linha
+        if ((i & (LATCHES - 1)) == LATCHES - 1)
+            EECON1bits.LWLO = 0; // ultima palavra do bloco: grava os 8 latches
         desbloqueia();
     }
     EECON1 = 0;

@@ -260,6 +260,7 @@
 \draw (33.60,15.35) -- ++(-0.4,0) node[net,anchor=east] {GND};
 \draw (33.60,14.80) -- ++(-0.4,0) node[net,anchor=east] {PGD};
 \draw (33.60,14.25) -- ++(-0.4,0) node[net,anchor=east] {PGC};
+\node[note,anchor=north west,text width=4.2cm,text=red!80!black,draw=red!80!black,dashed,inner sep=3pt] at (33.4,13.4) {\textbf{SERIGRAFIA (junto do J2):} ``RETIRE O JP1 PARA GRAVAR PELO ICSP''. Com o JP1 montado, o VPP ($\approx$ 9\,V) do PICkit escoa pelo D3 para o 5V.};
 \draw (39.20,16.25) node[net,anchor=south] {RC2} -- (39.20,15.90) to[R,l={\tiny R8 1,5\,k$\Omega$}] (39.20,14.40) to[leDo,l={\tiny D4 LED}] (39.20,12.90) node[ground]{};
 \node[note,anchor=north west,text width=13.8cm] at (27.0,11.6) {Configuração: oscilador interno (até 32\,MHz com PLL), \textbf{VCAPEN = 11} (sem capacitor no VCAP: o PIC16F1936 tem regulador interno, e RA0/RA5/RA6 ficam livres), MCLRE = 1, LVP = 1. C5 (0805) encostado nos pinos 20 e 19. \textbf{RB6/RB7 são exclusivos da gravação} (J2): não vão à barra. LED de usuário no RC2/CCP1 ($\approx$ 2\,mA com 1,5\,k$\Omega$, LED de alto brilho); para usar o RC2 sem carga, retire o R8. * = função remapeável pelo APFCON (CCP2 no RC1 ou RB3; CCP3 no RC6 ou RB5; P2B no RC0 ou RB5; SS no RA5 ou RA0). Os PICs vêm de placas de produção: o primeiro gravador pode exigir alta tensão (PICkit 4/5) se o LVP estiver desligado.};
 \draw[frame] (0,0.2) rectangle (26.6,19.0);

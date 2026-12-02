@@ -4,7 +4,7 @@
         {
             "name": "default",
             "id": "",
-            "device": "PIC16LF1824",
+            "device": "PIC16F1936",
             "imagePath": "./out/aplicacao/default.elf",
             "toolProperties": "default-tool-base",
             "tool": "PICkit 5",
@@ -38,7 +38,7 @@
             "type": "tool",
             "properties": {
                 "poweroptions.powerenable": "true",
-                "voltagevalue": "3.3"
+                "voltagevalue": "5.0"
             }
         }
     ],

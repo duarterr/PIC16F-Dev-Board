@@ -4,7 +4,7 @@
         {
             "name": "default",
             "id": "",
-            "device": "PIC16LF1824",
+            "device": "PIC16F1936",
             "imagePath": "./out/bootloader/default.elf",
             "toolProperties": "default-tool-base",
             "tool": "PICkit 5",
@@ -31,7 +31,7 @@
             "provider": "microchip.toolchains:xc8@4.00",
             "properties": {
                 "HI-TECH-COMP.optimization-level": "-Os",
-                "HI-TECH-LINK.code-model-rom": "default,-200-FFF"
+                "HI-TECH-LINK.code-model-rom": "default,-200-1FFF"
             }
         },
         {
@@ -39,7 +39,7 @@
             "type": "tool",
             "properties": {
                 "poweroptions.powerenable": "true",
-                "voltagevalue": "3.3"
+                "voltagevalue": "5.0"
             }
         }
     ],

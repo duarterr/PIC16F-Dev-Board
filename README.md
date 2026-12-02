@@ -41,7 +41,7 @@ Para montar circuitos próprios, o core sai da base e vai para a protoboard.
 |---|---|
 | Esquemático e BOM do core | Rev. 0 pronta, falta validar em protótipo |
 | Esquemático e BOM da placa-base | Rev. 0 pronta, falta validar em protótipo |
-| Bootloader e gravador `picboot.py` | Prontos para o PIC16LF1824; a portar para o PIC16F1936 |
+| Bootloader e gravador `picboot.py` | Portados para o PIC16F1936 e testados na protoboard (02/12/2026); falta testar num core montado |
 | Lista de compras na LCSC | A fazer |
 | Layout das PCBs | A fazer |
 | Programação por blocos | A fazer |
@@ -49,7 +49,7 @@ Para montar circuitos próprios, o core sai da base e vai para a protoboard.
 
 ## Próximas tarefas
 
-1. **Portar o bootloader** para o PIC16F1936 e testar num core montado.
+1. **Testar o bootloader num core montado** (já funciona na protoboard com o PIC16F1936).
 2. **Protótipo do core:** validar o CH340C com o 5V em ≈ 4,2 V (queda do M7), o auto-reset e a UART compartilhada. Ver o checklist em [hardware/README.md](hardware/README.md#antes-do-layout).
 3. **Lista de compras na LCSC** para as duas placas.
 4. **Layout das PCBs:** passar os esquemáticos para o KiCad, conferindo as footprints das peças da doação; o core primeiro, depois a placa-base.

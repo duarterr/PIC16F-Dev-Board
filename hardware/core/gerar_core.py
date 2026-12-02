@@ -107,6 +107,10 @@ J2 = ic("J2", "ICSP (PICkit/Snap)", 34.4, 17.0,
         [("1", "MCLR/VPP"), ("2", "VDD"), ("3", "GND"), ("4", "PGD"), ("5", "PGC")], [], wd=2.4, pitch=0.55)
 net(J2["1"], "MCLR", "l", 0.4); net(J2["2"], "5V", "l", 0.4); net(J2["3"], "GND", "l", 0.4)
 net(J2["4"], "PGD", "l", 0.4); net(J2["5"], "PGC", "l", 0.4)
+# aviso que vai para a serigrafia, junto do J2
+w("\\node[note,anchor=north west,text width=4.2cm,text=red!80!black,draw=red!80!black,dashed,inner sep=3pt] at (33.4,13.4) {"
+  "\\textbf{SERIGRAFIA (junto do J2):} ``RETIRE O JP1 PARA GRAVAR PELO ICSP''. "
+  "Com o JP1 montado, o VPP ($\\approx$ 9\\,V) do PICkit escoa pelo D3 para o 5V.};")
 # LED de usuário
 # R8 na altura do R7 (RC2 na altura do 5V) e D4 na altura do S1
 lx = 39.2

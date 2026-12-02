@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-picboot - grava a aplicacao no PIC16LF1824 pelo bootloader serial (CH340).
+picboot - grava a aplicacao no PIC16F1936 (ePIC core) pelo bootloader serial (CH340).
 
 Uso:
     python picboot.py app.hex            # acha o CH340 sozinho
@@ -19,7 +19,7 @@ import serial
 import serial.tools.list_ports
 
 APP_INICIO = 0x200
-FLASH_FIM = 0x1000
+FLASH_FIM = 0x2000
 LINHA = 32          # palavras por linha
 CONFIG_INICIO = 0x8000
 CH340_VID = 0x1A86
@@ -159,7 +159,7 @@ class Boot:
 
 # ------------------------------------------------------------------ main
 def main():
-    ap = argparse.ArgumentParser(description='Grava o PIC16LF1824 pelo bootloader serial.')
+    ap = argparse.ArgumentParser(description='Grava o PIC16F1936 (ePIC core) pelo bootloader serial.')
     ap.add_argument('hex')
     ap.add_argument('-p', '--porta')
     ap.add_argument('--sem-reset', action='store_true',
