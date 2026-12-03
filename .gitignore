@@ -23,6 +23,14 @@ dist/
 *.fls
 *.fdb_latexmk
 
+# KiCad (arquivos locais, travas e backups)
+*.kicad_prl
+*.lck
+.history/
+*-backups/
+fp-info-cache
+_autosave-*
+
 # Python
 __pycache__/
 *.pyc

@@ -29,7 +29,7 @@ Sem aplicação gravada, o PIC fica parado no bootloader e o LED fica apagado.
 2. Feche o JP1 (auto-reset) e ligue a USB do kit.
 3. **Ctrl+Shift+B** ("Gravar via CH340"): compila e grava.
 
-Sem auto-reset, rode no terminal o comando abaixo e aperte o reset do kit quando ele pedir:
+Sem auto-reset, rode no terminal o comando abaixo e dê o reset quando ele pedir (S5 na placa-base; na protoboard, encoste o RST no GND):
 
 ```
 python ../host/picboot.py out/aplicacao/default.hex --sem-reset
@@ -37,17 +37,20 @@ python ../host/picboot.py out/aplicacao/default.hex --sem-reset
 
 Use `-p COMx` se houver mais de um conversor USB-serial ligado.
 
-## Sequência didática sugerida (Kit 1)
+## Sequência didática sugerida (core + placa-base)
 
-1. pisca-LED no RC2, o LED de usuário D4 (é o `aplicacao/` atual);
-2. botão no RA2 acendendo o LED;
-3. interrupção externa;
-4. ADC com o potenciômetro;
-5. PWM no LED;
+Só o primeiro exemplo existe; os outros são o roteiro das aulas, com os pinos da placa-base (ver [hardware/README.md](../hardware/README.md#epic-base)).
+
+1. pisca-LED no RC2, o LED de usuário D4 do core (é o `aplicacao/` atual);
+2. botões S1–S4 no RB0–RB3, com o pull-up interno do PORTB, acendendo o LED;
+3. interrupção externa (INT no RB0, botão S1) e por mudança de estado (IOC);
+4. ADC com o potenciômetro (RA0/AN0) e o sensor de luz (RA1/AN1);
+5. PWM: brilho do LED (CCP1 no RC2) e notas no buzzer (CCP2 no RC1, com o JP1 da base fechado);
 6. UART com o PC (115200 8N1; a aplicação precisa reconfigurar a UART, porque o bootloader a desliga);
-7. SPI com a barra de LEDs (fechar o JP3 e enviar zeros antes);
-8. multiplexação do display com interrupção de timer;
-9. UART entre dois kits pelo J4.
+7. SPI com a barra de LEDs pelos 74HC595 (SCK no RC3, SDO no RC5, LATCH no RA6; o RA7 em nível baixo libera o $\overline{OE}$);
+8. multiplexação do display com interrupção de timer (dígitos no RB4/RB5);
+9. UART entre dois kits pelo J3 da placa-base;
+10. I²C pelo J4 da placa-base (divide o RC3 com o display).
 
 Antes de usar um pino como digital, configure ANSEL e TRIS: depois do reset os pinos começam como entradas analógicas.
 
@@ -57,7 +60,7 @@ Antes de usar um pino como digital, configure ANSEL e TRIS: depois do reset os p
 
 - Bootloader gravado pelo PICkit (alta tensão, sem o resistor de 220 Ω no MCLR).
 - `picboot.py` com auto-reset: sincronizou, apagou, gravou, verificou e executou o pisca-LED no RC2.
-- Falta: testar no core montado (CH340C com o 5V em ≈ 4,2 V) e a regravação do bootloader por LVP com o JP1 montado.
+- Falta: testar no core montado (CH340C com o 5V em ≈ 4,2 V) e a regravação do bootloader por LVP com o JP1 montado. A placa do core está em projeto no KiCad.
 
 ## Como o bootloader funciona
 
