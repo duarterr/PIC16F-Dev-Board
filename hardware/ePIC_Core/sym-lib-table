@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "ePIC") (type "KiCad") (uri "${KIPRJMOD}/ePIC.kicad_sym") (options "") (descr "Símbolos do Projeto ePIC"))
+)
